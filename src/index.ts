@@ -1,12 +1,24 @@
 import { registerPlugin } from '@pexip/plugin-api'
 import { loadConfig } from './loadConfig'
 
-const version = 1
+const {
+  VITE_PLUGIN_NAME: pluginName,
+  VITE_PLUGIN_VERSION: pluginVersion,
+  VITE_GIT_HASH: gitHash,
+  VITE_BUILD_DATE: buildDate
+} = import.meta.env
+
+const [majorVersion] = pluginVersion.split('.')
+const version = Number(majorVersion)
+
+console.log(
+  `Webapp3 plugin ${pluginName} v${pluginVersion} (${gitHash}, ${buildDate})`
+)
 
 const config = await loadConfig()
 
 const plugin = await registerPlugin({
-  id: 'webapp3-plugin-set-clock',
+  id: pluginName,
   version
 })
 

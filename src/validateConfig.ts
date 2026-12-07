@@ -20,12 +20,10 @@ const isValidStartingValue = (value: unknown): value is number =>
   value <= MAX_STARTING_VALUE
 
 const logError = (message: string): void => {
-  // eslint-disable-next-line no-console -- Log diagnostic error for invalid config
   console.error(`Invalid config.json: ${message}`)
 }
 
 const logWarning = (message: string): void => {
-  // eslint-disable-next-line no-console -- Log diagnostic warning for ignored config fields
   console.warn(`config.json: ${message}`)
 }
 
