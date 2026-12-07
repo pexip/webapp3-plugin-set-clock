@@ -3,7 +3,10 @@ name: Build Plugin
 on:
   push:
     tags:
-      - '*'
+      - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,10 +20,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.19'
+          node-version: '26.14.0'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
 
       - name: Build Plugin
         run: npm run build
@@ -29,11 +41,11 @@ jobs:
         id: zipname
         run: |
           REPO_NAME="${GITHUB_REPOSITORY##*/}"
-          ZIP_NAME="${REPO_NAME}.zip"
-          echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
-          echo "zip_name=$ZIP_NAME" >> $GITHUB_OUTPUT
+          echo "zip_name=${REPO_NAME}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Zip build output
+        env:
+          ZIP_NAME: ${{ steps.zipname.outputs.zip_name }}
         run: |
           REPO_NAME="${GITHUB_REPOSITORY##*/}"
           mv dist "$REPO_NAME"
@@ -43,11 +55,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: plugin-zip
-          path: ${{ env.ZIP_NAME }}
+          path: ${{ steps.zipname.outputs.zip_name }}
 
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout code
