@@ -4,6 +4,8 @@ import mkcert from 'vite-plugin-mkcert'
 import pkg from './package.json' with { type: 'json' }
 
 const DEFAULT_DEV_SERVER_PORT = 5173
+const MIN_PORT = 1
+const MAX_PORT = 65535
 
 const getGitHash = (): string => {
   try {
@@ -36,6 +38,12 @@ export default defineConfig(({ mode }) => {
     devServerPort === undefined || devServerPort === ''
       ? DEFAULT_DEV_SERVER_PORT
       : Number(devServerPort)
+
+  if (!Number.isInteger(port) || port < MIN_PORT || port > MAX_PORT) {
+    throw new Error(
+      'VITE_DEV_SERVER_PORT must be an integer between 1 and 65535'
+    )
+  }
 
   const manifestContent = {
     images: {},
